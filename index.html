@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AgroHedge AI - Inteligência de Barter de Fertilizantes</title>
+  <style>
+    body { margin: 0; background: #020617; color: #f8fafc; font-family: system-ui, -apple-system, sans-serif; }
+    .container { max-width: 1080px; margin: 0 auto; padding: 32px 20px; }
+    header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #1e293b; padding-bottom: 20px; margin-bottom: 28px; flex-wrap: wrap; gap: 12px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; }
+    .card { background: #0f172a; border: 1px solid #1e293b; border-radius: 16px; padding: 24px; }
+    label { display: block; font-size: 12px; color: #94a3b8; margin-top: 14px; }
+    select, input { width: 100%; padding: 10px; margin-top: 6px; border-radius: 8px; background: #020617; color: #fff; border: 1px solid #334155; box-sizing: border-box; font-size: 14px; }
+    .btn-primary { width: 100%; margin-top: 20px; padding: 12px; border-radius: 10px; border: none; background: #10b981; color: #022c22; font-weight: bold; cursor: pointer; font-size: 14px; }
+    .btn-primary:hover { background: #34d399; }
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 16px 0; }
+    .kpi { background: #0f172a; border: 1px solid #1e293b; border-radius: 14px; padding: 16px; }
+    .banner { padding: 20px; border-radius: 16px; display: flex; justify-content: space-between; align-items: center; }
+    .green { background: #064e3b; border: 1px solid #10b981; color: #34d399; }
+    .yellow { background: #451a03; border: 1px solid #f59e0b; color: #fbbf24; }
+    .red { background: #4c0519; border: 1px solid #f43f5e; color: #fb7185; }
+    .btn-lock { background: #f8fafc; color: #020617; border: none; padding: 10px 16px; border-radius: 8px; font-weight: bold; font-size: 12px; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1 style="font-size: 26px; margin: 0; color: #10b981;">🌱 AgroHedge AI</h1>
+        <p style="margin: 4px 0 0; font-size: 14px; color: #94a3b8;">Agente Financeiro de Inteligência de Compras & Barter de Fertilizantes</p>
+      </div>
+      <span style="font-size: 12px; padding: 6px 12px; border-radius: 999px; background: #0f172a; border: 1px solid #1e293b; color: #34d399;">
+        ● Mercados Globais Ativos (BR • EUA • RU • CA)
+      </span>
+    </header>
+
+    <div class="grid">
+      <section class="card">
+        <h2 style="font-size: 18px; margin-top: 0;">Parâmetros da Safra</h2>
+        <label>Praça Agrícola</label>
+        <select id="region">
+          <option value="BA">Oeste da Bahia (MATOPIBA)</option>
+          <option value="MT">Sorriso - MT (Médio-Norte)</option>
+          <option value="PR">Cascavel - PR (Oeste)</option>
+        </select>
+
+        <label>Fertilizante Base</label>
+        <select id="fertilizer">
+          <option value="NPK">NPK 04-14-08 (Formulado)</option>
+          <option value="UREIA">Ureia Agrícola (Nitrogenado)</option>
+          <option value="KCL">Cloreto de Potássio (KCl)</option>
+        </select>
+
+        <label>Área Plantada (Hectares)</label>
+        <input type="number" id="hectares" value="1200" />
+
+        <label>Dose Média (kg / ha)</label>
+        <input type="number" id="dose" value="400" />
+
+        <button class="btn-primary" onclick="calculate()">Simular Relação de Troca</button>
+      </section>
+
+      <section>
+        <div id="banner" class="banner green">
+          <div>
+            <div style="font-size: 11px; text-transform: uppercase;">Recomendação do Agente</div>
+            <div id="headline" style="font-size: 18px; font-weight: bold; margin-top: 4px;"></div>
+          </div>
+          <div id="diffBadge" style="font-size: 24px; font-weight: bold;"></div>
+        </div>
+
+        <div class="kpis">
+          <div class="kpi">
+            <div style="font-size: 12px; color: #94a3b8;">Relação Atual</div>
+            <div id="swapVal" style="font-size: 22px; font-weight: bold; margin-top: 4px;"></div>
+            <div id="avgVal" style="font-size: 11px; color: #64748b;"></div>
+          </div>
+          <div class="kpi">
+            <div style="font-size: 12px; color: #94a3b8;">Custo & Volume</div>
+            <div id="costVal" style="font-size: 22px; font-weight: bold; margin-top: 4px;"></div>
+            <div id="volVal" style="font-size: 11px; color: #64748b;"></div>
+          </div>
+          <div class="kpi">
+            <div style="font-size: 12px; color: #94a3b8;">Economia Estimada</div>
+            <div id="saveVal" style="font-size: 22px; font-weight: bold; margin-top: 4px;"></div>
+            <div id="soyVal" style="font-size: 11px; color: #64748b;"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 style="margin: 0 0 10px; font-size: 15px; color: #34d399;">✨ Parecer Executivo do Agente IA</h3>
+          <p id="aiText" style="margin: 0; font-size: 14px; line-height: 1.6; color: #cbd5e1;"></p>
+
+          <div style="margin-top: 16px; padding-top: 16px; border-top: 1px solid #1e293b; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+            <span id="fertPrice" style="font-size: 12px; color: #64748b;"></span>
+            <div id="actionArea"></div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const MARKET_DATA = {
+      BA: {
+        name: 'Oeste da Bahia (MATOPIBA)', soy: 126,
+        ferts: {
+          NPK: { name: 'NPK 04-14-08', price: 3350, avg: 31.5, driver: 'Queda no frete marítimo no Porto de Salvador e recuo do fósforo global.' },
+          UREIA: { name: 'Ureia Agrícola', price: 2980, avg: 26.0, driver: 'Estabilidade no gás natural europeu e oferta regular da Rússia/Oriente Médio.' },
+          KCL: { name: 'Cloreto de Potássio (KCl)', price: 2790, avg: 27.5, driver: 'Retomada de embarques de Belarus e forte concorrência com potássio canadense.' }
+        }
+      },
+      MT: {
+        name: 'Médio-Norte (Sorriso - MT)', soy: 118,
+        ferts: {
+          NPK: { name: 'NPK 04-14-08', price: 3490, avg: 33.0, driver: 'Prêmio portuário em Paranaguá compensado pela valorização recente da soja futura.' },
+          UREIA: { name: 'Ureia Agrícola', price: 3120, avg: 28.5, driver: 'Demanda aquecida para segunda safra de milho pressionando prêmios internos.' },
+          KCL: { name: 'Cloreto de Potássio (KCl)', price: 2910, avg: 29.0, driver: 'Oferta global folgada mantendo preços abaixo da média de 3 anos.' }
+        }
+      },
+      PR: {
+        name: 'Oeste do Paraná (Cascavel - PR)', soy: 132,
+        ferts: {
+          NPK: { name: 'NPK 04-14-08', price: 3280, avg: 29.5, driver: 'Proximidade logística com Paranaguá reduzindo custo de internação.' },
+          UREIA: { name: 'Ureia Agrícola', price: 2920, avg: 24.8, driver: 'Câmbio favorável na janela atual favorece travamento parcial.' },
+          KCL: { name: 'Cloreto de Potássio (KCl)', price: 2720, avg: 25.5, driver: 'Estoques elevados nos portos do Sul gerando oportunidades pontuais.' }
+        }
+      }
+    };
+
+    function calculate() {
+      const reg = MARKET_DATA[document.getElementById('region').value];
+      const fert = reg.ferts[document.getElementById('fertilizer').value];
+      const ha = Number(document.getElementById('hectares').value) || 0;
+      const dose = Number(document.getElementById('dose').value) || 0;
+
+      const tons = (ha * dose) / 1000;
+      const cost = tons * fert.price;
+      const swap = fert.price / reg.soy;
+      const sacks = Math.round(tons * swap);
+      const diff = ((fert.avg - swap) / fert.avg) * 100;
+      const savings = Math.round((fert.avg - swap) * reg.soy * tons);
+
+      const banner = document.getElementById('banner');
+      banner.className = 'banner ' + (diff >= 8 ? 'green' : diff < 0 ? 'red' : 'yellow');
+      document.getElementById('headline').innerText = diff >= 8 ? 'Oportunidade Forte: Travar Barter Agora' : diff < 0 ? 'Relação Desfavorável: Aguardar Recuo' : 'Janela Neutra: Considere Trava Parcial (50%)';
+      document.getElementById('diffBadge').innerText = (diff > 0 ? '-' : '+') + Math.abs(diff).toFixed(1) + '%';
+
+      document.getElementById('swapVal').innerText = swap.toFixed(1) + ' sc/t';
+      document.getElementById('avgVal').innerText = 'Média 3 anos: ' + fert.avg + ' sc/t';
+      document.getElementById('costVal').innerText = 'R$ ' + Math.round(cost / 1000) + 'k';
+      document.getElementById('volVal').innerText = tons.toFixed(1) + ' t • ' + sacks.toLocaleString('pt-BR') + ' sacas';
+
+      const saveEl = document.getElementById('saveVal');
+      saveEl.innerText = 'R$ ' + Math.abs(savings).toLocaleString('pt-BR');
+      saveEl.style.color = savings >= 0 ? '#34d399' : '#fb7185';
+      document.getElementById('soyVal').innerText = 'Soja: R$ ' + reg.soy + '/sc';
+
+      document.getElementById('aiText').innerText = `Na praça de ${reg.name}, a relação de troca atual para ${fert.name} está em ${swap.toFixed(1)} sacas/ton, frente à média histórica de ${fert.avg.toFixed(1)} sacas/ton (${diff >= 0 ? 'economia de ' + diff.toFixed(1) + '%' : 'ágio de ' + Math.abs(diff).toFixed(1) + '%'}). ${fert.driver} Para ${ha} ha (${tons.toFixed(1)} t), travar o barter hoje exige ${sacks.toLocaleString('pt-BR')} sacas de soja, protegendo sua margem operacional contra oscilações cambiais.`;
+      document.getElementById('fertPrice').innerText = 'Adubo: R$ ' + fert.price.toLocaleString('pt-BR') + '/ton';
+
+      document.getElementById('actionArea').innerHTML = `<button class="btn-lock" onclick="lockDeal()">Simular Pré-Trava de Barter (${sacks.toLocaleString('pt-BR')} sc)</button>`;
+    }
+
+    function lockDeal() {
