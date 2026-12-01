@@ -1,0 +1,131 @@
+'use client';
+
+import { useState, useEffect } from 'react';
+
+export default function Home() {
+  const [region, setRegion] = useState('BA');
+  const [fertilizer, setFertilizer] = useState('NPK');
+  const [hectares, setHectares] = useState(1200);
+  const [doseKgHa, setDoseKgHa] = useState(400);
+  const [loading, setLoading] = useState(false);
+  const [result, setResult] = useState<any>(null);
+  const [locked, setLocked] = useState(false);
+
+  const runAnalysis = async () => {
+    setLoading(true);
+    setLocked(false);
+    const res = await fetch('/api/analyze', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ region, fertilizer, hectares, doseKgHa }),
+    });
+    setResult(await res.json());
+    setLoading(false);
+  };
+
+  useEffect(() => { runAnalysis(); }, []);
+
+  const badgeColors: any = {
+    GREEN: { bg: '#064e3b', border: '#10b981', text: '#34d399' },
+    YELLOW: { bg: '#451a03', border: '#f59e0b', text: '#fbbf24' },
+    RED: { bg: '#4c0519', border: '#f43f5e', text: '#fb7185' },
+  };
+
+  return (
+    <main style={{ maxWidth: '1080px', margin: '0 auto', padding: '32px 20px' }}>
+      <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid #1e293b', paddingBottom: '20px', marginBottom: '28px', flexWrap: 'wrap', gap: '12px' }}>
+        <div>
+          <h1 style={{ fontSize: '26px', margin: 0, color: '#10b981' }}>🌱 AgroHedge AI</h1>
+          <p style={{ margin: '4px 0 0', fontSize: '14px', color: '#94a3b8' }}>Agente Financeiro de Inteligência de Compras & Barter de Fertilizantes</p>
+        </div>
+        <span style={{ fontSize: '12px', padding: '6px 12px', borderRadius: '999px', background: '#0f172a', border: '1px solid #1e293b', color: '#34d399' }}>
+          ● Mercados Globais Ativos (BR • EUA • RU • CA)
+        </span>
+      </header>
+
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '24px' }}>
+        {/* Formulário */}
+        <section style={{ background: '#0f172a', border: '1px solid #1e293b', borderRadius: '16px', padding: '24px' }}>
+          <h2 style={{ fontSize: '18px', marginTop: 0 }}>Parâmetros da Safra</h2>
+
+          <label style={{ display: 'block', fontSize: '12px', color: '#94a3b8', marginTop: '14px' }}>Praça Agrícola</label>
+          <select value={region} onChange={(e) => setRegion(e.target.value)} style={{ width: '100%', padding: '10px', marginTop: '6px', borderRadius: '8px', background: '#020617', color: '#fff', border: '1px solid #334155' }}>
+            <option value="BA">Oeste da Bahia (MATOPIBA)</option>
+            <option value="MT">Sorriso - MT (Médio-Norte)</option>
+            <option value="PR">Cascavel - PR (Oeste)</option>
+          </select>
+
+          <label style={{ display: 'block', fontSize: '12px', color: '#94a3b8', marginTop: '14px' }}>Fertilizante Base</label>
+          <select value={fertilizer} onChange={(e) => setFertilizer(e.target.value)} style={{ width: '100%', padding: '10px', marginTop: '6px', borderRadius: '8px', background: '#020617', color: '#fff', border: '1px solid #334155' }}>
+            <option value="NPK">NPK 04-14-08 (Formulado)</option>
+            <option value="UREIA">Ureia Agrícola (Nitrogenado)</option>
+            <option value="KCL">Cloreto de Potássio (KCl)</option>
+          </select>
+
+          <label style={{ display: 'block', fontSize: '12px', color: '#94a3b8', marginTop: '14px' }}>Área Plantada (Hectares)</label>
+          <input type="number" value={hectares} onChange={(e) => setHectares(Number(e.target.value))} style={{ width: '100%', padding: '10px', marginTop: '6px', borderRadius: '8px', background: '#020617', color: '#fff', border: '1px solid #334155', boxSizing: 'border-box' }} />
+
+          <label style={{ display: 'block', fontSize: '12px', color: '#94a3b8', marginTop: '14px' }}>Dose Média (kg / ha)</label>
+          <input type="number" value={doseKgHa} onChange={(e) => setDoseKgHa(Number(e.target.value))} style={{ width: '100%', padding: '10px', marginTop: '6px', borderRadius: '8px', background: '#020617', color: '#fff', border: '1px solid #334155', boxSizing: 'border-box' }} />
+
+          <button onClick={runAnalysis} disabled={loading} style={{ width: '100%', marginTop: '20px', padding: '12px', borderRadius: '10px', border: 'none', background: '#10b981', color: '#022c22', fontWeight: 'bold', cursor: 'pointer', fontSize: '14px' }}>
+            {loading ? 'Calculando...' : 'Simular Relação de Troca'}
+          </button>
+        </section>
+
+        {/* Resultados */}
+        {result && (
+          <section style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+            <div style={{ padding: '20px', borderRadius: '16px', background: badgeColors[result.signal].bg, border: `1px solid ${badgeColors[result.signal].border}`, color: badgeColors[result.signal].text, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <div>
+                <div style={{ fontSize: '11px', textTransform: 'uppercase' }}>Recomendação do Agente</div>
+                <div style={{ fontSize: '18px', fontWeight: 'bold', marginTop: '4px' }}>{result.headline}</div>
+              </div>
+              <div style={{ fontSize: '24px', fontWeight: 'bold' }}>
+                {result.diffPercent > 0 ? `-${result.diffPercent}%` : `+${Math.abs(result.diffPercent)}%`}
+              </div>
+            </div>
+
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '12px' }}>
+              <div style={{ background: '#0f172a', border: '1px solid #1e293b', borderRadius: '14px', padding: '16px' }}>
+                <div style={{ fontSize: '12px', color: '#94a3b8' }}>Relação Atual</div>
+                <div style={{ fontSize: '22px', fontWeight: 'bold', marginTop: '4px' }}>{result.currentSwapSacks} sc/t</div>
+                <div style={{ fontSize: '11px', color: '#64748b' }}>Média 3 anos: {result.avgSwapSacks} sc/t</div>
+              </div>
+
+              <div style={{ background: '#0f172a', border: '1px solid #1e293b', borderRadius: '14px', padding: '16px' }}>
+                <div style={{ fontSize: '12px', color: '#94a3b8' }}>Custo & Volume</div>
+                <div style={{ fontSize: '22px', fontWeight: 'bold', marginTop: '4px' }}>R$ {(result.totalCostBRL / 1000).toFixed(0)}k</div>
+                <div style={{ fontSize: '11px', color: '#64748b' }}>{result.totalTons} t • {result.totalSacksNeeded.toLocaleString('pt-BR')} sacas</div>
+              </div>
+
+              <div style={{ background: '#0f172a', border: '1px solid #1e293b', borderRadius: '14px', padding: '16px' }}>
+                <div style={{ fontSize: '12px', color: '#94a3b8' }}>Economia Estimada</div>
+                <div style={{ fontSize: '22px', fontWeight: 'bold', marginTop: '4px', color: result.estimatedSavingsBRL >= 0 ? '#34d399' : '#fb7185' }}>
+                  R$ {Math.abs(result.estimatedSavingsBRL).toLocaleString('pt-BR')}
+                </div>
+                <div style={{ fontSize: '11px', color: '#64748b' }}>Soja: R$ {result.soyPriceBRL}/sc</div>
+              </div>
+            </div>
+
+            <div style={{ background: '#0f172a', border: '1px solid #1e293b', borderRadius: '16px', padding: '20px' }}>
+              <h3 style={{ margin: '0 0 10px', fontSize: '15px', color: '#34d399' }}>✨ Parecer Executivo do Agente IA</h3>
+              <p style={{ margin: 0, fontSize: '14px', lineHeight: '1.6', color: '#cbd5e1' }}>{result.aiAnalysis}</p>
+
+              <div style={{ marginTop: '16px', paddingTop: '16px', borderTop: '1px solid #1e293b', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
+                <span style={{ fontSize: '12px', color: '#64748b' }}>Adubo: R$ {result.fertPriceBRL.toLocaleString('pt-BR')}/ton</span>
+                {!locked ? (
+                  <button onClick={() => setLocked(true)} style={{ background: '#f8fafc', color: '#020617', border: 'none', padding: '10px 16px', borderRadius: '8px', fontWeight: 'bold', fontSize: '12px', cursor: 'pointer' }}>
+                    Simular Pré-Trava de Barter ({result.totalSacksNeeded.toLocaleString('pt-BR')} sc)
+                  </button>
+                ) : (
+                  <span style={{ fontSize: '12px', color: '#34d399', fontWeight: 'bold' }}>✓ Ordem Simulada Enviada para 4 Tradings</span>
+                )}
+              </div>
+            </div>
+          </section>
+        )}
+      </div>
+    </main>
+  );
+}
